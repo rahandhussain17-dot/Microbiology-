@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microbiology MCQ Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0e1a; --surface:#111827; --surface2:#1a2235;
+    --border:rgba(255,255,255,0.07); --accent:#00e5a0; --accent2:#00b4d8;
+    --text:#e8edf5; --muted:#6b7a99; --correct:#00e5a0; --wrong:#ff4d6d;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+  body::after{content:'';position:fixed;width:500px;height:500px;border-radius:50%;
+    background:radial-gradient(circle,rgba(0,229,160,.05) 0%,transparent 70%);
+    top:-150px;right:-150px;pointer-events:none;z-index:0;}
+  .wrap{max-width:740px;margin:0 auto;padding:20px 16px 80px;position:relative;z-index:1;}
+
+  /* ─ HOME ─ */
+  header{padding:32px 0 24px;}
+  .badge{display:inline-flex;align-items:center;gap:6px;
+    font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--accent);background:rgba(0,229,160,.08);border:1px solid rgba(0,229,160,.2);
+    padding:4px 10px;border-radius:4px;margin-bottom:12px;}
+  h1{font-family:'Syne',sans-serif;font-size:clamp(24px,5vw,38px);font-weight:800;
+    letter-spacing:-.02em;line-height:1.1;}
+  h1 span{color:var(--accent);}
+  .sub{color:var(--muted);font-size:13.5px;margin-top:6px;font-weight:300;}
+
+  .helpers{display:flex;gap:10px;margin-bottom:12px;}
+  .hl{font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;
+    text-underline-offset:3px;background:none;border:none;}
+  .hl:hover{color:var(--accent);}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:8px;margin-bottom:18px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    padding:12px 14px;cursor:pointer;transition:all .16s;
+    display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500;user-select:none;
+    text-align:left;}
+  .card:hover{border-color:rgba(0,229,160,.3);background:var(--surface2);}
+  .card.sel{border-color:var(--accent);background:rgba(0,229,160,.06);color:var(--accent);}
+  .chk{width:16px;height:16px;border:1.5px solid var(--border);border-radius:3px;
+    flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .16s;}
+  .card.sel .chk{background:var(--accent);border-color:var(--accent);color:#000;}
+  .cnt{margin-left:auto;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+  .card.sel .cnt{color:rgba(0,229,160,.7);}
+
+  .tog-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-size:13px;color:var(--muted);}
+  .tog{position:relative;width:34px;height:19px;cursor:pointer;}
+  .tog input{opacity:0;width:0;height:0;}
+  .sli{position:absolute;inset:0;background:var(--surface2);border-radius:99px;transition:.2s;border:1px solid var(--border);}
+  .sli::before{content:'';position:absolute;width:13px;height:13px;left:2px;top:2px;
+    background:var(--muted);border-radius:50%;transition:.2s;}
+  .tog input:checked+.sli{background:rgba(0,229,160,.15);border-color:var(--accent);}
+  .tog input:checked+.sli::before{background:var(--accent);transform:translateX(15px);}
+
+  .btn{font-family:'Syne',sans-serif;font-weight:600;font-size:13px;letter-spacing:.02em;
+    padding:10px 20px;border-radius:8px;border:none;cursor:pointer;transition:all .16s;
+    display:inline-flex;align-items:center;gap:6px;}
+  .btn-p{background:var(--accent);color:#000;}
+  .btn-p:hover{background:#00ffb3;transform:translateY(-1px);}
+  .btn-p:disabled{background:#1a3d30;color:#2a6050;cursor:not-allowed;transform:none;}
+  .btn-g{background:var(--surface);color:var(--muted);border:1px solid var(--border);}
+  .btn-g:hover{color:var(--text);border-color:rgba(255,255,255,.15);}
+  .btn-g:disabled{opacity:.35;cursor:not-allowed;}
+  .row{display:flex;gap:8px;flex-wrap:wrap;}
+
+  /* ─ QUIZ ─ */
+  .qh{display:flex;align-items:center;gap:10px;margin-bottom:22px;flex-wrap:wrap;}
+  .bk{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);cursor:pointer;
+    border:1px solid var(--border);background:var(--surface);padding:5px 11px;border-radius:6px;
+    transition:all .16s;letter-spacing:.04em;}
+  .bk:hover{color:var(--text);border-color:rgba(255,255,255,.15);}
+  .pw{flex:1;min-width:100px;}
+  .pt{height:4px;background:var(--surface2);border-radius:99px;overflow:hidden;}
+  .pf{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));
+    border-radius:99px;transition:width .4s ease;}
+  .pl{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.05em;}
+  .chips{display:flex;gap:7px;}
+  .chip{font-family:'DM Mono',monospace;font-size:12px;padding:3px 9px;border-radius:99px;font-weight:500;}
+  .cc{background:rgba(0,229,160,.1);color:var(--correct);}
+  .cw{background:rgba(255,77,109,.1);color:var(--wrong);}
+
+  /* ─ QUESTION ─ */
+  .qcard{background:var(--surface);border:1px solid var(--border);border-radius:13px;
+    padding:24px;margin-bottom:12px;position:relative;overflow:hidden;}
+  .qcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:0;transition:opacity .3s;}
+  .qcard.done::before{opacity:1;}
+  .qn{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);
+    letter-spacing:.1em;margin-bottom:9px;}
+  .qtag{display:inline-block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--accent2);background:rgba(0,180,216,.08);
+    border:1px solid rgba(0,180,216,.15);padding:2px 7px;border-radius:3px;margin-bottom:13px;}
+  .qt{font-size:15px;font-weight:400;line-height:1.65;color:var(--text);margin-bottom:18px;}
+  .opts{display:flex;flex-direction:column;gap:7px;}
+
+  .opt{display:flex;align-items:flex-start;gap:11px;padding:12px 14px;
+    border:1px solid var(--border);border-radius:9px;cursor:pointer;transition:all .14s;
+    background:var(--bg);font-size:13.5px;line-height:1.5;text-align:left;width:100%;
+    color:var(--text);font-family:'DM Sans',sans-serif;}
+  .opt:hover:not(.lk){border-color:rgba(255,255,255,.18);background:var(--surface2);}
+  .opt.lk{cursor:default;}
+  .ol{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);
+    min-width:17px;padding-top:2px;font-weight:500;flex-shrink:0;}
+  .opt.ok{border-color:var(--correct);background:rgba(0,229,160,.07);color:var(--correct);}
+  .opt.ok .ol{color:var(--correct);}
+  .opt.no{border-color:var(--wrong);background:rgba(255,77,109,.07);color:var(--wrong);}
+  .opt.no .ol{color:var(--wrong);}
+  .ic{margin-left:auto;font-size:12px;flex-shrink:0;padding-top:2px;}
+
+  .exp{margin-top:13px;padding:12px 14px;background:rgba(0,229,160,.04);
+    border-left:3px solid var(--accent);border-radius:0 7px 7px 0;
+    font-size:13px;color:var(--muted);line-height:1.6;}
+  .exp strong{color:var(--accent);font-weight:500;}
+
+  .nav{display:flex;gap:8px;margin-top:6px;}
+
+  /* ─ RESULTS ─ */
+  .rc{background:var(--surface);border:1px solid var(--border);border-radius:13px;
+    padding:36px 24px;text-align:center;margin-bottom:18px;position:relative;overflow:hidden;}
+  .rc::before{content:'';position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 0%,rgba(0,229,160,.07) 0%,transparent 60%);}
+  .re{font-size:44px;margin-bottom:12px;display:block;}
+  .rs{font-family:'Syne',sans-serif;font-size:58px;font-weight:800;letter-spacing:-.03em;
+    color:var(--accent);line-height:1;margin-bottom:5px;}
+  .rl{color:var(--muted);font-size:14px;margin-bottom:22px;}
+  .sr{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;}
+  .st{display:flex;flex-direction:column;gap:3px;align-items:center;}
+  .sv{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;}
+  .sk{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;}
+  .g{color:var(--correct);} .r{color:var(--wrong);}
+
+  @keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .sc{animation:fu .3s ease both;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HOME -->
+<div id="s-home" class="sc">
+  <header>
+    <div class="badge">📋 Past Paper Questions</div>
+    <h1>Microbiology<br><span>MCQ Quiz</span></h1>
+    <p class="sub">HDSF Block &nbsp;·&nbsp; Collected exam questions</p>
+  </header>
+  <div class="helpers">
+    <button class="hl" onclick="selAll()">Select all</button>
+    <span style="color:var(--border)">·</span>
+    <button class="hl" onclick="selNone()">Deselect all</button>
+  </div>
+  <div class="grid" id="topic-grid"></div>
+  <div class="tog-row">
+    <label class="tog"><input type="checkbox" id="shuf" checked><span class="sli"></span></label>
+    <span>Shuffle questions</span>
+  </div>
+  <div class="row">
+    <button class="btn btn-p" id="start-btn" onclick="startQuiz()">▶ &nbsp;Start Quiz</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="s-quiz" style="display:none">
+  <div class="qh">
+    <button class="bk" onclick="goHome()">← Topics</button>
+    <div class="pw">
+      <div class="pt"><div class="pf" id="pf" style="width:0%"></div></div>
+      <div class="pl" id="pl">Q 1 of 0</div>
+    </div>
+    <div class="chips">
+      <div class="chip cc" id="cc">✓ 0</div>
+      <div class="chip cw" id="cw">✗ 0</div>
+    </div>
+  </div>
+  <div id="qc"></div>
+  <div class="nav">
+    <button class="btn btn-g" id="prev-btn" onclick="nav(-1)">← Prev</button>
+    <button class="btn btn-g" id="next-btn" onclick="nav(1)">Next →</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="s-res" style="display:none">
+  <header><h1>Quiz <span>Complete!</span></h1></header>
+  <div class="rc">
+    <span class="re" id="re">🎉</span>
+    <div class="rs" id="rs">0%</div>
+    <div class="rl" id="rl">Score</div>
+    <div class="sr">
+      <div class="st"><div class="sv g" id="rv-c">0</div><div class="sk">Correct</div></div>
+      <div class="st"><div class="sv r" id="rv-w">0</div><div class="sk">Wrong</div></div>
+      <div class="st"><div class="sv" id="rv-t" style="color:var(--text)">0</div><div class="sk">Total</div></div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn btn-p" onclick="retry()">🔄 &nbsp;Retry</button>
+    <button class="btn btn-g" onclick="goHome()">← Choose Topics</button>
+  </div>
+</div>
+
+</div>
+<script>
+const Q = [
+  // PAGE 1
+  {t:"Microbiota & Normal Flora", q:"Regarding microbiota, which statement is INCORRECT?", o:["It helps in vitamin production","It competes with pathogens","It increases mucosal injury","It provides colonization resistance"], a:2, e:"Normal microbiota PROTECTS mucosal surfaces. Saying it 'increases mucosal injury' is incorrect — it reduces injury by competing with pathogens and stimulating immunity."},
+  {t:"Parasitology: Protozoa", q:"Naegleria enters the human body by which route?", o:["Fecal-oral","Inhalation / nasal route","Vector bite","Sexual contact"], a:1, e:"Naegleria fowleri enters through the nasal passage (e.g., swimming in contaminated water), then migrates along olfactory nerves to cause primary amoebic meningoencephalitis."},
+  {t:"Parasitology: General", q:"Cyclopes are intermediate hosts of:", o:["Plasmodium falciparum","Schistosoma mansoni","Dracunculus medinensis","Taenia solium"], a:2, e:"Dracunculus medinensis (Guinea worm) uses Cyclops (a freshwater crustacean) as its intermediate host. Humans are infected by drinking water containing infected Cyclops."},
+  {t:"Parasitology: General", q:"Asexual reproduction in parasites happens in the:", o:["Definitive host","Intermediate host","Both hosts equally","Neither host"], a:1, e:"Asexual reproduction (schizogony, binary fission) occurs in the intermediate host. Sexual reproduction and adult development occur in the definitive host."},
+  {t:"Parasitology: Trematodes", q:"The intermediate host of trematodes is:", o:["Mosquitoes","Snails","Fish","Rats"], a:1, e:"Snails are the 1st intermediate host for ALL human-infecting trematodes (flukes). This is the single most defining characteristic of the group."},
+  {t:"Bacteria: Genetics", q:"Which of the following is WRONG about transposons?", o:["They can carry antibiotic resistance genes","They can move between chromosomal DNA and plasmids","They undergo independent replication","They are found in both bacteria and eukaryotes"], a:2, e:"Transposons do NOT replicate independently — they rely entirely on the host cell's replication machinery. They 'jump' (transpose) but cannot self-replicate."},
+  {t:"Antibiotics & Resistance", q:"A drug was produced against ergosterol. Which type of anti-infective targets will be affected?", o:["Bacteria","Viruses","Fungi","Parasites"], a:2, e:"Ergosterol is the key sterol in fungal cell membranes. Drugs targeting ergosterol (e.g., amphotericin B, azoles) selectively target fungi since human cells use cholesterol."},
+  {t:"Bacteria: Genetics", q:"Which represents the significance of mutation in bacteria? A) Identify gene function  B) Create vaccine mutants  C) Cause antibiotic resistance  D) Basis of diversity", o:["A only","A and C only","B, C and D only","All of the above (A, B, C, D)"], a:3, e:"All options are correct. Mutations help identify gene function, enable attenuated vaccine production, cause antibiotic resistance, and are the basis of bacterial diversity."},
+  {t:"Parasitology: Trematodes", q:"A characteristic of ALL trematodes:", o:["They are segmented","Snail acts as 1st intermediate host","They reproduce sexually in snails","They are transmitted by mosquitoes"], a:1, e:"Snail as the 1st intermediate host is universal among all human-infecting trematodes including Schistosoma, Fasciola, and Paragonimus."},
+  {t:"Bacteria: Genetics", q:"A plasmid that is integrated with chromosomal DNA is called:", o:["Transposon","Episome","Bacteriophage","Nucleosome"], a:1, e:"An episome is a plasmid that has integrated into the bacterial chromosome. It can sometimes excise and replicate independently."},
+  {t:"Rickettsia & Chlamydia", q:"As part of control of C. psittaci and psittacosis in birds:", o:["All birds must be vaccinated annually","Psittacine birds hatched in the United States are preferred as pets","All imported birds must be destroyed","Antibiotics must be added to all bird food"], a:1, e:"US-hatched psittacine birds are preferred over imported birds as they are less likely to carry C. psittaci, reducing psittacosis risk to humans."},
+  {t:"Bacteria: Structure", q:"A culture from a patient with subacute endocarditis is gram-positive with a complex carbohydrate cell wall. Most likely taxonomic group:", o:["Eukaryote","Prokaryote","Virus","Fungi"], a:1, e:"Gram-positive organisms with peptidoglycan (complex carbohydrate) cell walls are prokaryotes. Streptococcal endocarditis is a classic example."},
+  {t:"Bacteria: Structure", q:"_____ is a gelatinous layer covering the entire bacterium composed of polysaccharide, except in anthrax bacillus where it is composed of polypeptide.", o:["Biofilm","Glycocalyx","Capsule","Outer membrane"], a:2, e:"The capsule is the gelatinous outer layer. Bacillus anthracis uniquely has a D-glutamic acid (polypeptide) capsule rather than polysaccharide."},
+  {t:"Bacteria: Toxins", q:"A 68-year-old woman on chemotherapy developed sepsis from E. coli. She develops septic shock and dies. Which bacterial structure is most responsible for the septic shock?", o:["Capsule","Pilus","Flagella","Lipopolysaccharide"], a:3, e:"LPS (endotoxin) from the outer membrane of gram-negative bacteria triggers massive cytokine release (IL-1, TNF-α) leading to septic shock and multi-organ failure."},
+  // PAGE 2
+  {t:"Mycology", q:"Cell-mediated immunity against fungal infection is provided by:", o:["Specifically by B lymphocytes","Non-specifically by effector cells (polymorphonuclear leucocytes)","Specifically by IgE antibodies","Complement system alone"], a:1, e:"PMNs (neutrophils) and macrophages are the main non-specific effectors against fungal infection. T cell-mediated immunity is also critical against Candida and Cryptococcus."},
+  {t:"Bacteria: Structure", q:"Bacteria causing nosocomial infections produce extracellular substances allowing them to stick to medical devices like IV catheters. This substance is called:", o:["Capsule","Biofilm","Exotoxin","Glycocalyx"], a:3, e:"Glycocalyx (including biofilm) allows bacteria to adhere to abiotic surfaces like catheters, making hospital-acquired infections difficult to treat."},
+  {t:"Antibiotics & Resistance", q:"The proportion of antibiotic-resistant bacteria increased with widespread antibiotic use because antibiotics:", o:["Are unstable in vivo","Act as agents of selection for resistant organisms","Are mainly bacteriostatic in vivo","Are powerful mutagens"], a:1, e:"Antibiotics apply selective pressure — susceptible bacteria die while pre-existing resistant mutants survive and proliferate. This is natural selection, not antibiotic-induced mutation."},
+  {t:"Parasitology: General", q:"What is the name of the form when parasites are active, in their sexual and mature state?", o:["Cyst stage","Sporozoite stage","Trophozoite stage","Metacercaria stage"], a:2, e:"Trophozoite is the active, feeding, sexually mature stage of a protozoan parasite (e.g., active Giardia or Entamoeba in the intestine)."},
+  {t:"Parasitology: Trematodes", q:"Which trematode has a terminal spine on its egg?", o:["Schistosoma japonicum","Schistosoma haematobium","Schistosoma mansoni","Paragonimus westermani"], a:1, e:"S. haematobium eggs have a terminal spine. S. mansoni eggs have a lateral spine. S. japonicum eggs have a tiny lateral knob or none."},
+  {t:"Parasitology: Trematodes", q:"What is a specific characteristic of trematodes that parasitize humans?", o:["They are all hermaphrodites","Their first intermediate host are snails","They reproduce sexually in the intermediate host","They have no definitive host"], a:1, e:"All human-infecting trematodes use a snail as their first intermediate host — the single most defining characteristic of the group."},
+  {t:"Bacteria: Toxins", q:"Which of the following is true about endotoxins?", o:["They are highly toxic per microgram (like exotoxins)","They activate Interleukin-1","They are produced by gram-positive bacteria","They are secreted proteins"], a:1, e:"Endotoxins (LPS) activate macrophages to produce IL-1, TNF-α and IL-6, causing fever and septic shock. Unlike exotoxins, they are NOT highly toxic per microgram."},
+  {t:"Virology", q:"Which of the following is true about DNA viruses?", o:["They use reverse transcriptase","They always replicate in the cytoplasm","They use the host cell's machinery to replicate","They cannot integrate into the host genome"], a:2, e:"DNA viruses primarily use the host cell's nuclear machinery (DNA/RNA polymerases) to replicate. Most replicate in the nucleus (except poxviruses)."},
+  {t:"Virology", q:"What role does the viral capsid serve?", o:["It is responsible for viral replication","They serve as antigens for which neutralizing antibodies can be produced","It contains the viral lipid envelope","It is only present in enveloped viruses"], a:1, e:"Capsid proteins are major antigens. Neutralizing antibodies binding the capsid prevent viral entry into host cells — the basis of many vaccines."},
+  {t:"Parasitology: Ectoparasites", q:"Which of the following is FALSE about endoparasites?", o:["Intestinal worms are endoparasites","Adult fleas are endoparasites","Protozoa in blood are endoparasites","Tissue-dwelling helminths are endoparasites"], a:1, e:"Adult fleas are ECTOPARASITES — they live on the exterior surface of the host, not inside. So 'adult fleas are endoparasites' is false."},
+  {t:"Microbiota & Normal Flora", q:"Staphylococcus, normally found in the respiratory tract, becomes pathogenic and causes disease in other tissue. This is called:", o:["Primary infection","Superinfection","Opportunistic infection","Commensal infection"], a:2, e:"When normal flora causes disease — usually when host defenses are compromised or the organism reaches a new anatomical site — this is termed an opportunistic infection."},
+  // PAGE 3
+  {t:"Bacteria: ID & Diagnosis", q:"What disease is typically NOT found in Mycoplasma infection?", o:["Encephalitis","Tonsilitis","Urethritis","Atypical pneumonia"], a:1, e:"Mycoplasma pneumoniae typically causes atypical pneumonia, bronchitis, and rarely encephalitis. Tonsilitis is NOT a typical manifestation of Mycoplasma infection."},
+  {t:"Parasitology: General", q:"What is the role of the intermediate host?", o:["Where sexual reproduction occurs","Where the adult/mature parasite lives","Where the immature and asexual stage of a parasite may live","Only used for transmission, not development"], a:2, e:"The intermediate host harbors immature, larval, and asexual stages. Sexual reproduction and adult stage development occur in the definitive host."},
+  {t:"Mycology", q:"Where does superficial mycosis occur?", o:["Bloodstream","Internal organs","The cornified layer of the skin","Subcutaneous tissue"], a:2, e:"Superficial mycoses are restricted to the outermost keratinized layers of skin, hair, and nails (e.g., tinea versicolor, black piedra). They do not invade living tissue."},
+  {t:"Mycology", q:"Which of the following is true about mycotoxins?", o:["They are produced by pathogenic bacteria","They are primary metabolites of yeast","They weaken the immune system without producing symptoms","They are always volatile"], a:2, e:"Mycotoxins can suppress immunity and cause organ damage without obvious early symptoms, especially with chronic low-level dietary exposure (e.g., aflatoxin)."},
+  {t:"Parasitology: Protozoa", q:"Which Plasmodium species causes a fatal disease?", o:["Plasmodium vivax","Plasmodium malariae","Plasmodium ovale","Plasmodium falciparum"], a:3, e:"P. falciparum causes the most severe/fatal malaria (cerebral malaria, severe anemia, multi-organ failure) and is responsible for the vast majority of malaria deaths worldwide."},
+  {t:"Mycology", q:"What increases fungi pathogenicity?", o:["Producing endotoxins","Being gram-positive","Adhere to host cells by cell wall glycoproteins","Forming endospores"], a:2, e:"Cell wall glycoproteins (adhesins) allow fungi to bind to host cell receptors — the critical first step in establishing fungal infection."},
+  {t:"Mycology", q:"MYCOTOXINS are:", o:["Bacterial toxins that attack fungi","Primary metabolites of yeast","Secondary metabolites produced by food-borne filamentous fungi","Antifungal compounds produced by fungi"], a:2, e:"Mycotoxins (e.g., aflatoxin, ochratoxin) are secondary metabolites produced by filamentous fungi (molds) that contaminate food and cause toxicosis in humans and animals."},
+  {t:"Microbiota & Normal Flora", q:"Which flora is found in the oral cavity and causes dental plaque?", o:["Streptococcus pneumoniae","Streptococcus mutans","Staphylococcus aureus","Lactobacillus acidophilus"], a:1, e:"S. mutans metabolizes dietary sugars to produce lactic acid (demineralizing enamel) and synthesizes sticky glucan polymers forming dental plaque biofilm."},
+  {t:"Mycology", q:"Which of the following is WRONG regarding mycotoxins?", o:["They can cause liver cancer","They can contaminate food","Mycotoxins are volatile","They can suppress the immune system"], a:2, e:"Mycotoxins are NOT volatile — they are stable, non-volatile secondary metabolites. Volatile organic compounds from fungi are called MVOCs, a separate category."},
+  {t:"Parasitology: General", q:"All of these diseases are transmitted by flies EXCEPT:", o:["Leishmaniasis","Sleeping sickness","Onchocerciasis","Dysentery"], a:3, e:"Dysentery (Shigella or Entamoeba) is transmitted by the fecal-oral route via contaminated food/water — NOT by flies as biological vectors."},
+  {t:"Microbiota & Normal Flora", q:"Oral flora contributes to immunity by:", o:["Directly killing invading pathogens","Producing systemic antibiotics","Inducing low levels of circulating & secretory antibodies that may cross-react with pathogens","Activating complement directly"], a:2, e:"Normal oral flora stimulates low-level immune responses, generating secretory IgA and circulating antibodies that can cross-react with related pathogens for protection."},
+  {t:"Bacteria: Structure", q:"Main difference between gram-positive and gram-negative bacteria is in the:", o:["Ribosome size","DNA structure","Cell wall","Flagella"], a:2, e:"The key difference is the cell wall: gram-positive = thick peptidoglycan; gram-negative = thin peptidoglycan + outer membrane with LPS."},
+  {t:"Bacteria: Structure", q:"Gram-positive endocarditis organism would be classified as:", o:["Eukaryotic","Prokaryotic","Viral","Fungal"], a:1, e:"Gram-positive bacteria (e.g., Streptococcus viridans) are prokaryotes — no nucleus, no membrane-bound organelles, single circular chromosome."},
+  {t:"Bacteria: Growth", q:"Bacteria grow by:", o:["Mitosis","Meiosis","Binary fission","Budding"], a:2, e:"Bacteria reproduce asexually by binary fission — the cell duplicates its circular chromosome and splits into two identical daughter cells."},
+  {t:"Bacteria: Genetics", q:"Microbial genetics is the study of genetics of microorganisms. Which one is NOT studied?", o:["Bacteria","Viruses","Fungi","Prions"], a:3, e:"Prions are infectious misfolded proteins with NO nucleic acid — they have no genome and therefore cannot be studied by classical genetics."},
+  // PAGE 4
+  {t:"Parasitology: Trematodes", q:"Which of the following is correct about Schistosoma spp.?", o:["Diagnosis is by blood culture","The diagnostic stage is through the eggs","They are transmitted by mosquitoes","They are hermaphrodites"], a:1, e:"Schistosoma spp. are diagnosed by finding eggs in feces (S. mansoni, S. japonicum) or urine (S. haematobium). Note: Schistosoma are dioecious (separate sexes), unique among flukes."},
+  {t:"Bacteria: Structure", q:"Patient has an infection; organism has a cell wall containing carbohydrate. Which organism is it?", o:["Virus","Prokaryote","Eukaryote","Prion"], a:1, e:"Carbohydrate-containing cell walls (peptidoglycan) are found in prokaryotes (bacteria). Fungi have chitin; viruses have no cell wall; prions have no cell wall."},
+  {t:"Bacteria: Growth", q:"Bacterial growth phase where growth rate equals death rate, with exhaustion of nutrients and accumulation of toxic products:", o:["Log phase","Lag phase","Stationary phase","Death phase"], a:2, e:"In the stationary phase, nutrient depletion and toxic waste accumulation exactly balance growth against death, resulting in a plateau of total cell numbers."},
+  {t:"Antibiotics & Resistance", q:"Resistance against fluoroquinolones occurs by mutation in:", o:["Beta-lactamase gene","Dihydrofolate reductase","DNA gyrase","Ribosomal RNA gene"], a:2, e:"Fluoroquinolones target DNA gyrase (topoisomerase II). Point mutations in gyrA alter the enzyme so the drug can no longer bind, conferring resistance."},
+  {t:"Bacteria: Structure", q:"Which structure is found in gram-negative but NOT in gram-positive bacteria?", o:["Peptidoglycan","Ribosome","Capsule","Outer membrane"], a:3, e:"The outer membrane (containing LPS) is unique to gram-negative bacteria. It accounts for their distinct staining, virulence properties, and antibiotic resistance characteristics."},
+  {t:"Bacteria: Structure", q:"Mycoplasma bacteria lacks:", o:["Ribosome","Plasmid","Capsule","Peptidoglycan"], a:3, e:"Mycoplasma uniquely lacks peptidoglycan, making it resistant to penicillin and unable to be gram-stained. It is the smallest self-replicating organism known."},
+  {t:"Parasitology: Nematodes", q:"Which parasite is the major cause of blindness?", o:["Loa loa","Wuchereria bancrofti","Onchocerca volvulus","Dracunculus medinensis"], a:2, e:"Onchocerca volvulus causes onchocerciasis (river blindness). Microfilariae migrating to the eye trigger inflammatory damage leading to blindness. Transmitted by Simulium black flies."},
+  {t:"Bacteria: Structure", q:"Acid-fast stain is called 'acid-fast' because:", o:["The stain requires acid to activate","Once stained, the dye cannot be removed by acid","It only stains acid-producing organisms","The stain solution itself is acidic"], a:1, e:"Acid-fast organisms (Mycobacteria, Nocardia) retain carbol-fuchsin dye even after washing with acid-alcohol — they are 'fast' (resistant) to decolorization by acid."},
+  {t:"Rickettsia & Chlamydia", q:"A man went hiking, found a tick on his body, removed it, but weeks later developed fever. Most likely infection:", o:["Lyme disease","Malaria","Rocky Mountain spotted fever","Tularemia"], a:2, e:"Rocky Mountain spotted fever (Rickettsia rickettsii) is tick-transmitted. Classic presentation: fever, headache, and centripetal rash 2-14 days after tick exposure."},
+  {t:"Parasitology: Nematodes", q:"Which one is INCORRECT about nematodes?", o:["They are roundworms","They have a complete digestive system","They are hermaphrodite","They have a pseudocoelom"], a:2, e:"Nematodes are dioecious — they have SEPARATE sexes (male and female). The statement that they are hermaphrodite is INCORRECT. (Cestodes are hermaphroditic.)"},
+  {t:"Parasitology: Trematodes", q:"Which one is correct about Schistosoma spp.?", o:["Their diagnosis is by egg in feces or urine","They are transmitted by mosquitoes","They are hermaphrodites","They infect only birds"], a:0, e:"Schistosoma is diagnosed by detecting eggs in feces (S. mansoni, S. japonicum) or urine (S. haematobium). They are NOT hermaphrodites — they are the only dioecious trematodes."},
+  {t:"Rickettsia & Chlamydia", q:"Which of the following is transmitted through arthropod vectors?", o:["Giardia lamblia","Chlamydia trachomatis","Entamoeba histolytica","Trypanosoma"], a:3, e:"Trypanosoma is transmitted by arthropods: T. brucei by tsetse flies (sleeping sickness) and T. cruzi by triatomine bugs (Chagas disease)."},
+  {t:"Bacteria: Structure", q:"A structure found only in gram-negative cell walls, responsible for fever and shock:", o:["Peptidoglycan","Teichoic acid","Capsule","Lipopolysaccharide"], a:3, e:"LPS (lipopolysaccharide/endotoxin) is unique to gram-negative outer membranes. It causes fever, septic shock, and DIC when released into the bloodstream."},
+  {t:"Bacteria: Genetics", q:"Pieces of DNA that move readily between the DNAs of bacteria and plasmids:", o:["Plasmids","Episomes","Transposons","Bacteriophages"], a:2, e:"Transposons (jumping genes) can move between chromosomal DNA and plasmids, often spreading antibiotic resistance genes between bacteria."},
+  {t:"Bacteria: Structure", q:"Which structure helps bacteria adhere to host cells?", o:["Capsule","Flagella","Pilus","Outer membrane"], a:2, e:"Pili (fimbriae) are hair-like surface appendages that mediate bacterial adhesion to host cell surfaces — a critical first step in infection."},
+  {t:"Parasitology: Trematodes", q:"This is a specific characteristic of human trematodes:", o:["They are all hermaphrodites","A snail is the intermediate host","They have no definitive host","They reproduce by binary fission"], a:1, e:"Snail as the intermediate host is the defining characteristic shared by all human-infecting trematodes."},
+  {t:"Bacteria: Genetics", q:"Prokaryotic extra-chromosomal genetic element:", o:["Chromatin","Nucleosome","Plasmid","Operon"], a:2, e:"Plasmids are small, circular, extrachromosomal DNA molecules in prokaryotes that replicate independently and often carry antibiotic resistance or virulence genes."},
+  // PAGE 5
+  {t:"Parasitology: Protozoa", q:"All of the following protozoa are found in blood and tissue EXCEPT:", o:["Plasmodium","Trypanosoma","Leishmania","Cryptosporidium"], a:3, e:"Cryptosporidium is an intestinal protozoan causing diarrhea — it affects the GI tract, not blood and tissue. The others are blood/tissue parasites."},
+  {t:"Rickettsia & Chlamydia", q:"Which of the following is INCORRECT about Chlamydia?", o:["It is an obligate intracellular pathogen","It has two forms: elementary body and reticulate body","It is transported by arthropods","It can cause pneumonia and urogenital infections"], a:2, e:"Chlamydia is transmitted by direct contact (sexual, respiratory droplets, vertical) — NOT by arthropod vectors. Elementary body (EB) is infectious; reticulate body (RB) replicates intracellularly."},
+  {t:"Parasitology: Nematodes", q:"What causes river blindness?", o:["Mosquito (Anopheles sp.)","Black fly (Simulium sp.)","Tsetse fly","Sand fly"], a:1, e:"The black fly (Simulium sp.) is the vector for Onchocerca volvulus. The flies breed near fast-flowing rivers — hence 'river blindness.'"},
+  {t:"Bacteria: Growth", q:"During bacterial infection, state where cells adapt, enzymes and intermediates accumulate to start growth:", o:["Log phase","Stationary phase","Lag phase","Death phase"], a:2, e:"The lag phase is the initial adaptation period. Bacteria adjust to new conditions and synthesize enzymes/intermediates. No net growth occurs but metabolic preparation is active."},
+  {t:"Bacteria: ID & Diagnosis", q:"Hospital-acquired infections are LESS likely to be transmitted by which route?", o:["Respiratory route","Contact (hands/surfaces)","Contaminated equipment","Genital tract"], a:3, e:"Nosocomial infections spread most commonly via hands, respiratory droplets, and contaminated devices. The genital tract is the LEAST likely route for hospital-acquired infections."},
+  {t:"Bacteria: Toxins", q:"A 68-year-old woman infected by E. coli was shocked and died. Which structure of the bacteria caused the shock and death?", o:["Capsule","Peptidoglycan","Pilus","Lipopolysaccharide"], a:3, e:"LPS (lipopolysaccharide) — the endotoxin from the outer membrane of gram-negative bacteria — triggers cytokine storm and septic shock. Key virulence factor in gram-negative sepsis."},
+  {t:"Bacteria: Structure", q:"Gram-positive bacteria stain positive because:", o:["They produce more pigment","The cell wall retains crystal violet stain","They have an outer membrane","Their lipid content attracts the dye"], a:1, e:"The thick peptidoglycan layer in gram-positive bacteria traps the crystal violet-iodine complex after decolorization, retaining the purple color characteristic of gram-positive staining."},
+  {t:"Bacteria: Structure", q:"Mycobacterium tuberculosis cannot be gram-stained (acid-fast bacteria) because:", o:["It has no cell wall","Too much lipid in cell wall so dye cannot penetrate","It produces enzymes that destroy crystal violet","Its cell wall repels all water-based dyes"], a:1, e:"Mycobacteria have a waxy cell wall rich in mycolic acids. This prevents crystal violet from penetrating, requiring the special acid-fast (Ziehl-Neelsen) staining technique."},
+  {t:"Bacteria: ID & Diagnosis", q:"A patient's IgG test was positive. What test determines if it is old or new infection?", o:["IgM ELISA","Western blot","IgG avidity test","PCR"], a:2, e:"IgG avidity test measures how tightly IgG binds to antigen. Low avidity = recent/new infection; high avidity = past/old infection. Distinguishes primary from past immunity."},
+  {t:"Antibiotics & Resistance", q:"Which one is right about bacteriostatics?", o:["They kill bacteria directly","They rupture the bacterial cell wall","Inhibit microorganism; depend on phagocytes of the patient to kill the organism","They are more effective than bactericidals in all patients"], a:2, e:"Bacteriostatic drugs inhibit bacterial growth without killing. The patient's phagocytes must then eliminate the bacteria — making them insufficient in immunocompromised patients."},
+  {t:"Parasitology: Ectoparasites", q:"Scabies is caused by:", o:["A fungus","A bacterium","Human itch mite (Sarcoptes scabiei)","A fly larva"], a:2, e:"Scabies is caused by the mite Sarcoptes scabiei var. hominis. The female mite burrows into the stratum corneum to lay eggs, causing intense pruritus especially at night."},
+  {t:"Parasitology: Ectoparasites", q:"Human tissue infestation by the human botfly — skin lesion resembles a boil with a small opening at the top:", o:["Cutaneous larva migrans","Leishmaniasis","Myiasis","Tungiasis"], a:2, e:"Myiasis is infestation of living tissue by fly larvae. The human botfly (Dermatobia hominis) causes furuncular myiasis — a boil-like lesion with a breathing pore for the larva."},
+  {t:"Virology", q:"Which composition of COVID-19 coronavirus is destroyed by soap and alcohol?", o:["Capsid","Spike protein","RNA genome","Envelope"], a:3, e:"The lipid envelope of SARS-CoV-2 is disrupted by soap (surfactants dissolve lipids) and alcohol (protein denaturant + lipid disruptor), inactivating the virus."},
+  {t:"Antibiotics & Resistance", q:"How do bacteria develop resistance against quinolone antibiotics?", o:["Production of beta-lactamase","Alteration of ribosomal binding site","DNA gyrase mutation","Efflux of tetracycline"], a:2, e:"Quinolones target DNA gyrase. Point mutations in gyrA alter the enzyme so the drug can no longer bind effectively, conferring resistance."},
+  {t:"Mycology", q:"Fungi pathogenicity increases by:", o:["Producing LPS","Being gram-positive","Adhere to host cells by glycoprotein","Forming spores only"], a:2, e:"Cell wall glycoproteins (adhesins) allow fungi to bind to host cells — the critical first step in establishing infection and increasing pathogenicity."},
+  // PAGE 6
+  {t:"Virology", q:"Which viral structure plays an important role in transmission of COVID-19 between animals and humans?", o:["Nucleocapsid protein","M (matrix) protein","Spike protein","E (envelope) protein"], a:2, e:"The spike (S) protein binds to ACE2 receptors on human cells. Mutations in spike explain zoonotic transmission and different host tropism between coronaviruses."},
+  {t:"Bacteria: ID & Diagnosis", q:"Method used to diagnose a suspected outpatient viral infection considering time and cost:", o:["PCR","Viral culture","Electron microscopy","Latex agglutination test"], a:3, e:"Latex agglutination tests are rapid, inexpensive, and suitable for outpatient use — detecting viral antigens quickly without specialized equipment. PCR and culture are more costly/slow."},
+  {t:"Bacteria: ID & Diagnosis", q:"To follow up a case of HIV infection on treatment, which is used?", o:["CD4 count only","CBC","Viral load (PCR)","Western blot"], a:2, e:"Viral load (RT-PCR) directly quantifies HIV RNA and is the gold standard for monitoring treatment response. An undetectable viral load indicates effective therapy."},
+  {t:"Mycology", q:"Regarding fungi, which is the most accurate?", o:["Fungi contain cholesterol in their cell membrane","Fungi contain ergosterol in their membrane while humans contain cholesterol","Fungi and humans share the same membrane sterols","Fungi lack sterols entirely"], a:1, e:"Fungi use ergosterol; human cells use cholesterol. This difference is the basis of antifungal drug selectivity (azoles, amphotericin B target ergosterol without affecting human cells)."},
+  {t:"Bacteria: Growth", q:"What type of bacteria grows better at low oxygen levels?", o:["Aerobic","Anaerobic","Microaerophilic","Obligate aerobe"], a:2, e:"Microaerophilic bacteria require oxygen but at lower concentrations than atmospheric (e.g., Campylobacter, Helicobacter pylori need ~5% O2, not the usual 21%)."},
+  {t:"Bacteria: Growth", q:"Balance between rate of death and rate of growth occurs in which phase?", o:["Lag phase","Log phase","Stationary phase","Decline phase"], a:2, e:"In the stationary phase, the growth rate exactly equals the death rate so total cell numbers plateau. This results from nutrient depletion and toxic waste accumulation."},
+  {t:"Bacteria: Structure", q:"Lysozyme present in human tears results in degradation of:", o:["Lipopolysaccharide","Capsule","Peptidoglycan","Outer membrane"], a:2, e:"Lysozyme cleaves β-1,4 glycosidic bonds in peptidoglycan, breaking down the bacterial cell wall. It is a key innate immune defense found in tears, saliva, and mucus."},
+  {t:"Parasitology: Cestodes", q:"All are true regarding cestodes EXCEPT:", o:["They are segmented (proglottids)","They lack a digestive system","They are hermaphroditic","They are unsegmented"], a:3, e:"Cestodes (tapeworms) ARE segmented — made of proglottids. Each proglottid is hermaphroditic. They have NO digestive system and absorb nutrients through their tegument."},
+  {t:"Bacteria: Structure", q:"Bacillus anthracis has _____ in its cell wall:", o:["Lipopolysaccharide","Lipoteichoic acid","D-glutamic acid","N-acetylmuramic acid only"], a:2, e:"Unlike most encapsulated bacteria (polysaccharide capsules), B. anthracis has a unique capsule made of D-glutamic acid polypeptide — not polysaccharide."},
+  {t:"Virology", q:"When you wash your hands with soap or alcohol, which structure of COVID-19 will be degraded?", o:["Capsid","RNA genome","Spike protein","Envelope"], a:3, e:"Soap and alcohol disrupt the lipid envelope of SARS-CoV-2, destroying the virus's ability to infect cells. This is why hand hygiene is highly effective against enveloped viruses."},
+  {t:"Virology", q:"Which structure is present in ALL viruses?", o:["Envelope","Spike proteins","Capsid","Reverse transcriptase"], a:2, e:"The capsid (protein coat) is present in ALL viruses. The envelope is only present in some (enveloped viruses like HIV, SARS-CoV-2, influenza)."},
+  {t:"Bacteria: Structure", q:"Which structure helps bacteria/pathogen adhere to other cells?", o:["Capsule","Ligand","Flagella","Outer membrane"], a:1, e:"Ligands on bacterial surface structures bind complementary receptors on host cells, mediating specific adhesion — the first critical step in colonization and infection."},
+  {t:"Parasitology: Trematodes", q:"Which organism's diagnosis is by detection of eggs in feces?", o:["Plasmodium falciparum","Trypanosoma brucei","Schistosoma spp.","Toxoplasma gondii"], a:2, e:"Schistosoma spp. are diagnosed by detecting characteristic eggs in feces (S. mansoni, S. japonicum) or urine (S. haematobium)."},
+];
+
+// Deduplicate by first 35 chars of question
+const seen=new Set(), QQ=Q.filter(x=>{const k=x.q.slice(0,35);return seen.has(k)?false:(seen.add(k),true);});
+
+const topics=[...new Set(QQ.map(x=>x.t))];
+let selT=new Set(topics), qs=[], cur=0, ans={}, ok=0, no=0;
+
+function renderTopics(){
+  const g=document.getElementById('topic-grid');
+  g.innerHTML='';
+  topics.forEach(t=>{
+    const n=QQ.filter(x=>x.t===t).length, s=selT.has(t);
+    const d=document.createElement('button');
+    d.className='card'+(s?' sel':'');
+    d.innerHTML=`<span class="chk">${s?'✓':''}</span><span>${t}</span><span class="cnt">${n}</span>`;
+    d.onclick=()=>{
+      if(selT.has(t)){selT.delete(t);d.classList.remove('sel');d.querySelector('.chk').textContent='';}
+      else{selT.add(t);d.classList.add('sel');d.querySelector('.chk').textContent='✓';}
+      upd();
+    };
+    g.appendChild(d);
+  });
+  upd();
+}
+
+function selAll(){selT=new Set(topics);renderTopics();}
+function selNone(){selT.clear();renderTopics();}
+
+function upd(){
+  const n=QQ.filter(x=>selT.has(x.t)).length;
+  const b=document.getElementById('start-btn');
+  b.disabled=n===0;
+  b.textContent=n>0?`▶  Start Quiz  (${n} Qs)`:'▶  Start Quiz';
+}
+
+function startQuiz(){
+  qs=QQ.filter(x=>selT.has(x.t));
+  if(document.getElementById('shuf').checked) shuffle(qs);
+  cur=0;ans={};ok=0;no=0;
+  show('s-quiz'); render();
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+
+function render(){
+  const q=qs[cur], tot=qs.length, done=ans[cur]!==undefined;
+  document.getElementById('pf').style.width=(cur/tot*100)+'%';
+  document.getElementById('pl').textContent=`Q ${cur+1} of ${tot}`;
+  document.getElementById('cc').textContent=`✓ ${ok}`;
+  document.getElementById('cw').textContent=`✗ ${no}`;
+
+  const L=['A','B','C','D','E'];
+  let h=`<div class="qcard${done?' done':''}">
+    <div class="qn">Question ${cur+1} of ${tot}</div>
+    <div class="qtag">${q.t}</div>
+    <div class="qt">${q.q}</div>
+    <div class="opts">`;
+
+  q.o.forEach((op,i)=>{
+    let cls='opt', ic='';
+    if(done){
+      cls+=' lk';
+      if(i===q.a){cls+=' ok';ic='<span class="ic">✓</span>';}
+      else if(i===ans[cur]){cls+=' no';ic='<span class="ic">✗</span>';}
+    }
+    h+=`<button class="${cls}" onclick="pick(${i})"><span class="ol">${L[i]}</span><span>${op}</span>${ic}</button>`;
+  });
+
+  h+=`</div>`;
+  if(done) h+=`<div class="exp"><strong>Explanation:</strong> ${q.e}</div>`;
+  h+=`</div>`;
+
+  document.getElementById('qc').innerHTML=h;
+  document.getElementById('prev-btn').disabled=cur===0;
+  document.getElementById('next-btn').textContent=cur===qs.length-1?'Finish →':'Next →';
+}
+
+function pick(i){
+  if(ans[cur]!==undefined)return;
+  ans[cur]=i;
+  if(i===qs[cur].a)ok++;else no++;
+  render();
+}
+
+function nav(d){
+  if(d===1&&cur===qs.length-1){results();return;}
+  cur=Math.max(0,Math.min(qs.length-1,cur+d));
+  render();
+}
+
+function results(){
+  const tot=qs.length, pct=tot?Math.round(ok/tot*100):0;
+  document.getElementById('rs').textContent=pct+'%';
+  document.getElementById('rl').textContent=`${ok} of ${tot} correct`;
+  document.getElementById('rv-c').textContent=ok;
+  document.getElementById('rv-w').textContent=no;
+  document.getElementById('rv-t').textContent=tot;
+  document.getElementById('re').textContent=pct>=80?'🎉':pct>=60?'💪':pct>=40?'📚':'🔄';
+  show('s-res');
+}
+
+function retry(){cur=0;ans={};ok=0;no=0;shuffle(qs);show('s-quiz');render();}
+function goHome(){show('s-home');renderTopics();}
+function show(id){['s-home','s-quiz','s-res'].forEach(s=>document.getElementById(s).style.display=s===id?'block':'none');}
+
+renderTopics();
+</script>
+</body>
+</html>
